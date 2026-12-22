@@ -1,3 +1,18 @@
+<?php
+session_start();
+require_once 'pdo.php';
+    if($_POST){
+        $_email = $_POST['email'];
+        $pw = $_POST['password'];
+        $user = $pdo->query("SELECT * FROM users WHERE email = '$_email' AND password = '$pw'")->fetch();
+        if($user){
+            $_SESSION['user_id'] = $user['id'];
+            header('Location: page.php');
+            exit;
+        }
+    }
+
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -217,14 +232,8 @@
         <div class="auth-card">
             <div class="auth-tag">Pit Stop Access</div>
             <h2>Connexion</h2>
-            <p class="subtitle">Connectez-vous pour réserver ou publier un trajet.</p>
-            <?php
-               if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                     $email = $_POST['email'];
-                     $pass = $_POST['password'];
-}
-?>
-            <form method="POST" action="login.php">
+            <p class="subtitle">Connectez-vous pour réserver ou publier un trajet.</p>x`
+            <form method="POST" action="index.php">
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" placeholder="ahmed@example.com" required>
