@@ -1,10 +1,18 @@
 <?php
 session_start();
-require_once 'pdo.php'
+require_once 'pdo.php';
 if($_POST){
-    $name =
+    $name = $_POST['name'];
+    $email = $_POST['email'];
+    $pw = $_POST['password'];
+    $phone = $_POST['phone'];
+    $pdo->query("INSERT INTO users (name, email, phone, password) VALUES ('$name', '$email', '$phone', '$pw')");
+    if($user){
+        $_SESSION['user_id'] = $user['id'];
+        header('Location:index.php');
+    }
 }
-
+?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -239,6 +247,11 @@ if($_POST){
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" placeholder="jawad@example.com" required>
                 </div>
+                <div class="form-group">
+                    <label for="phone">phone</label>
+                    <input type="phone" id="phone" name="phone" placeholder="phone" required>
+                </div>
+
 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
