@@ -1,4 +1,8 @@
-
+<?php
+session_start();
+$user_id = $_SESSION['user_id'];
+echo $user_id;
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,7 +24,7 @@
             --border-color: rgba(255, 255, 255, 0.09);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+- { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
 
         body {
             background-color: var(--rb-navy);
@@ -274,93 +278,71 @@
     </form>
 
     <!-- Trips Grid -->
-    <main class="container">
+<main class="container">
         <div class="section-header">
             <h2>Grille des trajets</h2>
-            <span class="badge-count">3 Trajets</span>
+            <?php
+            require_once 'pdo.php';
+            $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id'")->fetch();
+            if (!$cheack) {
+                $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
+                echo "<span class='badge-count'>trajet: $countj</span>";
+            }
+            ?>
         </div>
 
         <div class="trips-grid">
-            <!-- Exemple Card 1 (من بعد دير foreach هنا) -->
-            <article class="trip-card">
-                <div>
-                    <div class="trip-top">
-                        <div class="route">
-                            Safi <span class="arrow">▸</span> Casablanca
+            <?php
+            if ($cheack) {
+                echo "<article class='trip-card'>
+                    <div>
+                        <div class='trip-top'>
+                            <div class='route'>
+                                {$cheack['departure_city']} <span class='arrow'>▸</span> {$cheack['arrival_city']}
+                            </div>
+                            <div class='price'>{$cheack['price']} <span>DH</span></div>
                         </div>
-                        <div class="price">120 <span>DH</span></div>
+                        <div class='trip-meta'>
+                            <span class='meta-pill'>📅 {$cheack['trip_date']}</span>
+                            <span class='meta-pill'>🕒 {$cheack['trip_time']}</span>
+                            <span class='meta-pill'>💺 {$cheack['available_seats']} places</span>
+                        </div>
                     </div>
-                    <div class="trip-meta">
-                        <span class="meta-pill">📅 2026-12-25</span>
-                        <span class="meta-pill">🕒 08:30</span>
-                        <span class="meta-pill">💺 3 places</span>
+                    <div class='trip-footer'>
+                        <span class='btn btn-red'>Mon trajet</span>
                     </div>
-                </div>
-                <div class="trip-footer">
-                    <div class="driver">
-                        <div class="avatar">A</div>
+                </article>";
+            } else {
+                $trajet = $pdo->query("SELECT * FROM trips")->fetchAll();
+                foreach ($trajet as $tu) {
+                    echo "<article class='trip-card'>
                         <div>
-                            <div class="driver-name">Ahmed Benali</div>
-                            <div class="driver-role">Pilote / Conducteur</div>
+                            <div class='trip-top'>
+                                <div class='route'>
+                                    {$tu['departure_city']} <span class='arrow'>▸</span> {$tu['arrival_city']}
+                                </div>
+                                <div class='price'>{$tu['price']} <span>DH</span></div>
+                            </div>
+                            <div class='trip-meta'>
+                                <span class='meta-pill'>📅 {$tu['trip_date']}</span>
+                                <span class='meta-pill'>🕒 {$tu['trip_time']}</span>
+                                <span class='meta-pill'>💺 {$tu['available_seats']} places</span>
+                            </div>
                         </div>
-                    </div>
-                    <a href="trip_details.php?id=1" class="btn btn-yellow">Réserver</a>
-                </div>
-            </article>
-
-            <!-- Exemple Card 2 -->
-            <article class="trip-card">
-                <div>
-                    <div class="trip-top">
-                        <div class="route">
-                            Safi <span class="arrow">▸</span> Marrakech
+                        <div class='trip-footer'>
+                            <div class='driver'>
+                                <div class='avatar'>P</div>
+                                <div>
+                                    <div class='driver-name'>Conducteur #{$tu['driver_id']}</div>
+                                    <div class='driver-role'>Pilote / Conducteur</div>
+                                </div>
+                            </div>
+                            <a href='trip_details.php?id={$tu['id']}' class='btn btn-yellow'>Réserver</a>
                         </div>
-                        <div class="price">80 <span>DH</span></div>
-                    </div>
-                    <div class="trip-meta">
-                        <span class="meta-pill">📅 2026-12-27</span>
-                        <span class="meta-pill">🕒 09:00</span>
-                        <span class="meta-pill">💺 3 places</span>
-                    </div>
-                </div>
-                <div class="trip-footer">
-                    <div class="driver">
-                        <div class="avatar">S</div>
-                        <div>
-                            <div class="driver-name">Salma Amrani</div>
-                            <div class="driver-role">Pilote / Conducteur</div>
-                        </div>
-                    </div>
-                    <a href="trip_details.php?id=3" class="btn btn-yellow">Réserver</a>
-                </div>
-            </article>
-
-            <!-- Exemple Card 3 -->
-            <article class="trip-card">
-                <div>
-                    <div class="trip-top">
-                        <div class="route">
-                            Agadir <span class="arrow">▸</span> Marrakech
-                        </div>
-                        <div class="price">110 <span>DH</span></div>
-                    </div>
-                    <div class="trip-meta">
-                        <span class="meta-pill">📅 2026-12-28</span>
-                        <span class="meta-pill">🕒 10:30</span>
-                        <span class="meta-pill">💺 4 places</span>
-                    </div>
-                </div>
-                <div class="trip-footer">
-                    <div class="driver">
-                        <div class="avatar">Y</div>
-                        <div>
-                            <div class="driver-name">Youssef Tazi</div>
-                            <div class="driver-role">Pilote / Conducteur</div>
-                        </div>
-                    </div>
-                    <a href="trip_details.php?id=4" class="btn btn-yellow">Réserver</a>
-                </div>
-            </article>
+                    </article>";
+                }
+            }
+            ?>
         </div>
     </main>
 

@@ -10,6 +10,7 @@ require_once 'pdo.php';
             header('Location: page.php');
             exit;
         }
+        
     }
 
 ?>
@@ -232,7 +233,7 @@ require_once 'pdo.php';
         <div class="auth-card">
             <div class="auth-tag">Pit Stop Access</div>
             <h2>Connexion</h2>
-            <p class="subtitle">Connectez-vous pour réserver ou publier un trajet.</p>x`
+            <p class="subtitle">Connectez-vous pour réserver ou publier un trajet.</p>
             <form method="POST" action="index.php">
                 <div class="form-group">
                     <label for="email">Email</label>
