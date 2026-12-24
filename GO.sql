@@ -116,7 +116,7 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `name`, `email`, `phone`, `password`) VALUES
 (1, 'Ahmed Benali', 'ahmed@example.com', '0612345678', '  '),
-(2, 'Karim Idrissi', 'karim@example.com', '0623456789', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
+(2, 'Karim Idrissi', 'karim@example.com', '0623456789', ' '),
 (3, 'Salma Amrani', 'salma@example.com', '0634567890', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'),
 (4, 'Youssef Tazi', 'youssef@example.com', '0645678901', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
 

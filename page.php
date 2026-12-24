@@ -263,9 +263,8 @@ if (isset($_POST['delete'])) {
     <nav class="navbar">
         <a href="index.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
         <div class="nav-links">
-            <a href="reservation.php">Trajets</a>
-            <a href="login.php">Connexion</a>
-            <a href="register.php" class="btn btn-red">Inscription</a>
+            <a href="reservation.php">add Trajets</a>
+            <a href="index.php" class="btn btn-red"> déconnecter</a>
         </div>
     </nav>
 
@@ -290,7 +289,10 @@ if (isset($_POST['delete'])) {
             <h2>Grille des trajets</h2>
             <?php
             $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id' ")->fetch();
-            $cheack2 = $pdo->query("SELECT * FROM reservations WHERE passenger_id = '$user_id' ")->fetch();
+            $cheack2 = $pdo->query("SELECT * FROM reservations
+            INNER JOIN trips
+            ON reservations.trip_id = trips.id
+             WHERE passenger_id = '$user_id' ")->fetch();
 
             if (!$cheack) {
                 $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
@@ -318,7 +320,7 @@ if (isset($_POST['delete'])) {
                     </div>
                     <form class='trip-footer' method='POST'>
                         <span class='btn btn-yellow'>Mon trajet</span>
-                            <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
+                        <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
                              <a href='modification.php' type='submit' name='modify' value='{$cheack['id']}' class='btn btn-red'>modification</a>
                     </form>
                 </article>";
@@ -330,18 +332,18 @@ if (isset($_POST['delete'])) {
                             <div class='route'>
                                 {$cheack2['departure_city']} <span class='arrow'>▸</span> {$cheack2['arrival_city']}
                             </div>
-                            <div class='price'>{$cheack['price']} <span>DH</span></div>
+                            <div class='price'>{$cheack2['price']} <span>DH</span></div>
                         </div>
                         <div class='trip-meta'>
-                            <span class='meta-pill'>📅 {$cheack['trip_date']}</span>
-                            <span class='meta-pill'>🕒 {$cheack['trip_time']}</span>
-                            <span class='meta-pill'>💺 {$cheack['available_seats']} places</span>
+                            <span class='meta-pill'>📅 {$cheack2['trip_date']}</span>
+                            <span class='meta-pill'>🕒 {$cheack2['trip_time']}</span>
+                            <span class='meta-pill'>💺 {$cheack2['available_seats']} places</span>
                         </div>
                     </div>
                     <form class='trip-footer' method='POST'>
                         <span class='btn btn-yellow'>Mon trajet</span>
-                            <button type='submit' name='delete' value='{$cheack2['id']}' class='btn btn-red'>DELETE</button>
-                             <a href='modification.php' type='submit' name='modify' value='{$cheack2['id']}' class='btn btn-red'>modification</a>
+                             <button type='submit' name='allune' value='{$cheack2['id']}' class='btn btn-red'>ALLUNE</button>
+                             <a type='submit' name='modify' value='{$cheack2['id']}' class='btn btn-red'>CONFIRME</a
                     </form>
                 </article>";
             }

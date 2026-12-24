@@ -226,7 +226,6 @@ require_once 'pdo.php';
 
     <nav class="navbar">
         <a href="index.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
-        <a href="index.php" class="nav-link">← Retour aux trajets</a>
     </nav>
 
     <main class="login-container">
