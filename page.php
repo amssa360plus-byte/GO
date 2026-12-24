@@ -289,7 +289,9 @@ if (isset($_POST['delete'])) {
         <div class="section-header">
             <h2>Grille des trajets</h2>
             <?php
-            $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id'")->fetch();
+            $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id' ")->fetch();
+            $cheack2 = $pdo->query("SELECT * FROM reservations WHERE passenger_id = '$user_id' ")->fetch();
+
             if (!$cheack) {
                 $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
                 echo "<span class='badge-count'>trajet: $countj</span>";
@@ -320,7 +322,30 @@ if (isset($_POST['delete'])) {
                              <a href='modification.php' type='submit' name='modify' value='{$cheack['id']}' class='btn btn-red'>modification</a>
                     </form>
                 </article>";
-            } else {
+            } 
+            else if($cheack2){
+                echo "<article class='trip-card'>
+                    <div>
+                        <div class='trip-top'>
+                            <div class='route'>
+                                {$cheack2['departure_city']} <span class='arrow'>▸</span> {$cheack2['arrival_city']}
+                            </div>
+                            <div class='price'>{$cheack['price']} <span>DH</span></div>
+                        </div>
+                        <div class='trip-meta'>
+                            <span class='meta-pill'>📅 {$cheack['trip_date']}</span>
+                            <span class='meta-pill'>🕒 {$cheack['trip_time']}</span>
+                            <span class='meta-pill'>💺 {$cheack['available_seats']} places</span>
+                        </div>
+                    </div>
+                    <form class='trip-footer' method='POST'>
+                        <span class='btn btn-yellow'>Mon trajet</span>
+                            <button type='submit' name='delete' value='{$cheack2['id']}' class='btn btn-red'>DELETE</button>
+                             <a href='modification.php' type='submit' name='modify' value='{$cheack2['id']}' class='btn btn-red'>modification</a>
+                    </form>
+                </article>";
+            }
+            else {
                 $trajet = $pdo->query("SELECT * FROM trips")->fetchAll();
                 foreach ($trajet as $tu) {
                     echo "<article class='trip-card'>

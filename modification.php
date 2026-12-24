@@ -15,6 +15,32 @@ if(!empty($_POST['departure_city'])){
     header('Location:page.php');
     exit;   
 }
+if(!empty($_POST['trip_date'])){
+    $trip_date = $_POST['trip_date'];
+    $id = $_SESSION['user_id'];
+    $pdo->query("UPDATE trips SET trip_date = '$trip_date' WHERE driver_id='$id'");
+    header('Location:page.php');
+    exit;
+}
+if(!empty($_POST['trip_time'])){
+    $trip_time = $_POST['trip_time'];
+    $id = $_SESSION['user_id'];
+    $pdo->query("UPDATE trips SET trip_time = '$trip_time' WHERE drive_id='$id'");
+}
+if(!empty($_POST['price'])){
+    $price = $_POST['price'];
+    $id = $_SESSION['user_id'];
+    $pdo->query("UPDATE trips SET price = '$price' WHERE drive_id='$id'");
+    header("Location:page.php");
+    exit;
+}
+if(!empty($_POST['available_seats'])){
+    $available_seats = $_POST['available_seats'];
+    $id = $_SESSION['user_id'];
+    $pdo->query("UPDATE trips SET available_seats = '$available_seats' WHERE driver_id='$id'");
+    header('Location:page.php');
+    exit;
+}
 ?>
 
 
