@@ -1,7 +1,13 @@
 <?php
 session_start();
+require_once 'pdo.php';
 $user_id = $_SESSION['user_id'];
-echo $user_id;
+if (isset($_POST['delete'])) {
+    $id= $_SESSION['user_id'];
+    $pdo->query("DELETE FROM trips WHERE driver_id = '$id'");
+    header('Location: page.php');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -24,7 +30,7 @@ echo $user_id;
             --border-color: rgba(255, 255, 255, 0.09);
         }
 
-- { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
 
         body {
             background-color: var(--rb-navy);
@@ -256,7 +262,7 @@ echo $user_id;
     <nav class="navbar">
         <a href="index.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
         <div class="nav-links">
-            <a href="index.php">Trajets</a>
+            <a href="reservation.php">Trajets</a>
             <a href="login.php">Connexion</a>
             <a href="register.php" class="btn btn-red">Inscription</a>
         </div>
@@ -278,11 +284,10 @@ echo $user_id;
     </form>
 
     <!-- Trips Grid -->
-<main class="container">
+    <main class="container">
         <div class="section-header">
             <h2>Grille des trajets</h2>
             <?php
-            require_once 'pdo.php';
             $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id'")->fetch();
             if (!$cheack) {
                 $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
@@ -308,9 +313,10 @@ echo $user_id;
                             <span class='meta-pill'>💺 {$cheack['available_seats']} places</span>
                         </div>
                     </div>
-                    <div class='trip-footer'>
-                        <span class='btn btn-red'>Mon trajet</span>
-                    </div>
+                    <form class='trip-footer' method='POST'>
+                        <span class='btn btn-yellow'>Mon trajet</span>
+                        <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
+                    </form>
                 </article>";
             } else {
                 $trajet = $pdo->query("SELECT * FROM trips")->fetchAll();
