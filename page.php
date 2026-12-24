@@ -9,6 +9,7 @@ if (isset($_POST['delete'])) {
     exit;
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -271,7 +272,7 @@ if (isset($_POST['delete'])) {
     <!-- Hero -->
     <section class="hero">
         <div class="hero-tag">Fast • Reliable • Morocco</div>
-        <h1>Partez en pole position avec <span>CovoitGo</span></h1>
+        <h1>Partez en pole position avec <span>F1-CovoitGo</span></h1>
         <p>Trouvez un trajet rapide et économique entre Safi, Casablanca, Marrakech, Rabat et Agadir.</p>
     </section>
 
@@ -315,7 +316,8 @@ if (isset($_POST['delete'])) {
                     </div>
                     <form class='trip-footer' method='POST'>
                         <span class='btn btn-yellow'>Mon trajet</span>
-                        <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
+                            <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
+                             <a href='modification.php' type='submit' name='modify' value='{$cheack['id']}' class='btn btn-red'>modification</a>
                     </form>
                 </article>";
             } else {
