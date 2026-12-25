@@ -5,7 +5,7 @@ require_once 'pdo.php';
         $_email = $_POST['email'];
         $pw = $_POST['password'];
         $user = $pdo->query("SELECT * FROM users WHERE email = '$_email' AND password = '$pw'")->fetch();
-        if($user){
+        if($user){  
             $_SESSION['user_id'] = $user['id'];
             header('Location: page.php');
             exit;

@@ -2,27 +2,42 @@
 session_start();
 require_once 'pdo.php';
 $user_id = $_SESSION['user_id'];
+
 if (isset($_POST['delete'])) {
-    $id= $_SESSION['user_id'];
-    $pdo->query("DELETE FROM trips WHERE driver_id = '$id'");
+    $trip_id = $_POST['delete'];
+    $pdo->query("DELETE FROM trips WHERE id = '$trip_id' AND driver_id = '$user_id'");
     header('Location: page.php');
     exit;
-};
-if(!empty($_POST['resvat'])){
-$user_id = $_SESSION['user_id'];
-$trip_id = $_POST['resvat'];
-
-$pdo->query("INSERT INTO reservations (trip_id, passenger_id, seats_reserved, status, created_at)
-             VALUES ('$trip_id', '$user_id', 1, 'en_attente', NOW())");
-
-$pdo->query("UPDATE trips SET available_seats = available_seats - 1 WHERE id = '$trip_id'");
-
-header('Location: page.php');
-exit;
 }
-if(!empty($_POST['']))
-?>
 
+if (!empty($_POST['resvat'])) {
+    $trip_id = $_POST['resvat'];
+    $pdo->query("INSERT INTO reservations (trip_id, passenger_id, seats_reserved, statuss, created_at)
+                 VALUES ('$trip_id', '$user_id', 1, 'en_attente', NOW())");
+    $pdo->query("UPDATE trips SET available_seats = available_seats - 1 WHERE id = '$trip_id'");
+    header('Location: page.php');
+    exit;
+}
+
+if (!empty($_POST['allune'])) {
+    $trip_id = $_POST['allune'];
+    $pdo->query("DELETE FROM reservations WHERE trip_id = '$trip_id' AND passenger_id = '$user_id'");
+    $pdo->query("UPDATE trips SET available_seats = available_seats + 1 WHERE id = '$trip_id'");
+    header('Location: page.php');
+    exit;
+}
+
+if (!empty($_POST['confirme'])) {
+    $trip_id = $_POST['confirme'];
+    $pdo->query("UPDATE reservations SET statuss = 'confirme' WHERE trip_id = '$trip_id' AND passenger_id = '$user_id'");
+    header('Location: page.php');
+    exit;
+}
+if(!empty($_POST['review'])){
+    $id = $_SESSION['user_id'];
+    header('Location: review.php');
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -237,6 +252,7 @@ if(!empty($_POST['']))
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.5rem;
             padding-top: 1rem;
             border-top: 1px solid var(--border-color);
         }
@@ -274,10 +290,10 @@ if(!empty($_POST['']))
 
     <!-- Navbar -->
     <nav class="navbar">
-        <a href="index.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
+        <a href="page.php" class="logo">Covoit<span>Go</span><span class="f1-num">#1</span></a>
         <div class="nav-links">
             <a href="reservation.php">add Trajets</a>
-            <a href="index.php" class="btn btn-red"> déconnecter</a>
+            <a href="index.php" class="btn btn-red">déconnecter</a>
         </div>
     </nav>
 
@@ -289,7 +305,7 @@ if(!empty($_POST['']))
     </section>
 
     <!-- Search Bar -->
-    <form class="search-box" method="GET" action="index.php">
+    <form class="search-box" method="GET" action="page.php">
         <input type="text" name="departure" placeholder="Départ (ex: Safi)">
         <input type="text" name="arrival" placeholder="Arrivée (ex: Casablanca)">
         <input type="date" name="date">
@@ -301,11 +317,10 @@ if(!empty($_POST['']))
         <div class="section-header">
             <h2>Grille des trajets</h2>
             <?php
-            $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id' ")->fetch();
+            $cheack = $pdo->query("SELECT * FROM trips WHERE driver_id = '$user_id'")->fetch();
             $cheack2 = $pdo->query("SELECT * FROM reservations
-            INNER JOIN trips
-            ON reservations.trip_id = trips.id
-             WHERE passenger_id = '$user_id' ")->fetch();
+                INNER JOIN trips ON reservations.trip_id = trips.id
+                WHERE passenger_id = '$user_id'")->fetch();
 
             if (!$cheack AND !$cheack2) {
                 $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
@@ -334,11 +349,11 @@ if(!empty($_POST['']))
                     <form class='trip-footer' method='POST'>
                         <span class='btn btn-yellow'>Mon trajet</span>
                         <button type='submit' name='delete' value='{$cheack['id']}' class='btn btn-red'>DELETE</button>
-                             <a href='modification.php' type='submit' name='modify' value='{$cheack['id']}' class='btn btn-red'>modification</a>
+                        <a href='modification.php?id={$cheack['id']}' class='btn btn-red'>modification</a>
                     </form>
                 </article>";
-            } 
-            else if($cheack2){
+            }
+            else if ($cheack2) {
                 echo "<article class='trip-card'>
                     <div>
                         <div class='trip-top'>
@@ -354,14 +369,18 @@ if(!empty($_POST['']))
                         </div>
                     </div>
                     <form class='trip-footer' method='POST'>
-                        <span class='btn btn-yellow'>Mon trajet</span>
-                             <button type='submit' name='allune' value='{$cheack2['id']}' class='btn btn-red'>ALLUNE</button>
-                             <a type='submit' name='modify' value='{$cheack2['id']}' class='btn btn-red'>CONFIRME</a
+                        <span class='btn btn-yellow'>{$cheack2['statuss']}</span>
+                        <button type='submit' name='allune' value='{$cheack2['trip_id']}' class='btn btn-red'>ALLUNE</button>
+                        <button type='submit' name='confirme' value='{$cheack2['trip_id']}' class='btn btn-red'>CONFIRME</button>
+                        <button type='submit' name='review' value='{$cheack2['trip_id']}' class='btn btn-red'>reviews</button>
                     </form>
                 </article>";
             }
             else {
-                $trajet = $pdo->query("SELECT * FROM trips")->fetchAll();
+                $dep = $_GET['departure'] ?? '';
+                 $arr = $_GET['arrival'] ?? '';
+                $date = $_GET['date'] ?? '';
+$trajet = $pdo->query("SELECT * FROM trips WHERE departure_city LIKE '%$dep%' AND arrival_city LIKE '%$arr%' AND trip_date LIKE '%$date%'")->fetchAll();;
                 foreach ($trajet as $tu) {
                     echo "<article class='trip-card'>
                         <div>
@@ -376,7 +395,7 @@ if(!empty($_POST['']))
                                 <span class='meta-pill'>🕒 {$tu['trip_time']}</span>
                                 <span class='meta-pill'>💺 {$tu['available_seats']} places</span>
                             </div>
-                        </div>
+                        </div>  
                         <div class='trip-footer'>
                             <div class='driver'>
                                 <div class='avatar'>P</div>
@@ -384,9 +403,11 @@ if(!empty($_POST['']))
                                     <div class='driver-name'>Conducteur #{$tu['driver_id']}</div>
                                     <div class='driver-role'>Pilote / Conducteur</div>
                                 </div>
-                                <form method='POST'>
-    <button type='submit' name='resvat' value='{$tu['id']}' class='btn btn-yellow'>Réserver</button>
-</form>
+                            </div>
+                            <form method='POST'>
+                                <button type='submit' name='resvat' value='{$tu['id']}' class='btn btn-yellow'>Réserver</button>
+                            </form>
+                        </div>
                     </article>";
                 }
             }
