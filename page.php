@@ -7,7 +7,20 @@ if (isset($_POST['delete'])) {
     $pdo->query("DELETE FROM trips WHERE driver_id = '$id'");
     header('Location: page.php');
     exit;
+};
+if(!empty($_POST['resvat'])){
+$user_id = $_SESSION['user_id'];
+$trip_id = $_POST['resvat'];
+
+$pdo->query("INSERT INTO reservations (trip_id, passenger_id, seats_reserved, status, created_at)
+             VALUES ('$trip_id', '$user_id', 1, 'en_attente', NOW())");
+
+$pdo->query("UPDATE trips SET available_seats = available_seats - 1 WHERE id = '$trip_id'");
+
+header('Location: page.php');
+exit;
 }
+if(!empty($_POST['']))
 ?>
 
 <!DOCTYPE html>
@@ -294,7 +307,7 @@ if (isset($_POST['delete'])) {
             ON reservations.trip_id = trips.id
              WHERE passenger_id = '$user_id' ")->fetch();
 
-            if (!$cheack) {
+            if (!$cheack AND !$cheack2) {
                 $countj = $pdo->query("SELECT COUNT(*) FROM trips")->fetchColumn();
                 echo "<span class='badge-count'>trajet: $countj</span>";
             }
@@ -371,9 +384,9 @@ if (isset($_POST['delete'])) {
                                     <div class='driver-name'>Conducteur #{$tu['driver_id']}</div>
                                     <div class='driver-role'>Pilote / Conducteur</div>
                                 </div>
-                            </div>
-                            <a href='trip_details.php?id={$tu['id']}' class='btn btn-yellow'>Réserver</a>
-                        </div>
+                                <form method='POST'>
+    <button type='submit' name='resvat' value='{$tu['id']}' class='btn btn-yellow'>Réserver</button>
+</form>
                     </article>";
                 }
             }

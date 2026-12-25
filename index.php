@@ -10,6 +10,8 @@ require_once 'pdo.php';
             header('Location: page.php');
             exit;
         }
+
+        
         
     }
 
